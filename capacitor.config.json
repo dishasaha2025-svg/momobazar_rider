@@ -1,0 +1,8 @@
+{
+  "appId": "com.momobazar.rider",
+  "appName": "MomoBazar Rider",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
