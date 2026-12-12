@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MomoBazar – Order food online</title>
+<meta name="claude:search" content="A Zomato-style food delivery app. Browse restaurants, filter by cuisine, veg and rating, open a menu, add dishes to a cart and place an order. Red and white look, similar to Zomato or Swiggy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--surf:#f6f6f7;--tx:#1c1c1c;--mu:#696969;--br:#e23744;--bd:#e5e5e8;--gr:#267e3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--surf:#232327;--tx:#f2f2f2;--mu:#a2a2a8;--bd:#33333a;--gr:#4cc26b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17171a;--surf:#232327;--tx:#f2f2f2;--mu:#a2a2a8;--bd:#33333a;--gr:#4cc26b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;color:var(--br);font-style:italic;letter-spacing:-1px}
+.loc{color:var(--mu);font-size:14px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:0 12px}
+.search input{flex:1;border:0;background:none;color:inherit;font:inherit;padding:11px 0;outline-offset:6px}
+.cartbtn{background:var(--br);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+h1{font-size:28px;margin:22px 0 4px}
+h2{font-size:20px;margin:24px 0 10px}
+.sub{color:var(--mu);margin:0 0 14px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.cuis{flex:none;text-align:center;width:76px;background:none;border:0;padding:0}
+.cuis span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:var(--surf);font-size:30px;border:2px solid transparent}
+.cuis.on span{border-color:var(--br)}
+.cuis small{font-size:13px;color:var(--mu)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.f{border:1px solid var(--bd);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:14px}
+.f.on{border-color:var(--br);background:color-mix(in srgb,var(--br) 12%,var(--bg));color:var(--br);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{text-align:left;background:none;border:0;padding:0;border-radius:14px}
+.card:hover .pic{filter:brightness(.95)}
+.pic{height:160px;border-radius:14px;display:grid;place-items:center;font-size:64px;position:relative}
+.off{position:absolute;left:0;bottom:0;right:0;border-radius:0 0 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:15px;font-weight:800;padding:18px 10px 6px;text-align:left}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.name{font-weight:700;font-size:17px}
+.rate{background:var(--gr);color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700;flex:none}
+.meta{color:var(--mu);font-size:14px}
+.back{background:none;border:0;color:var(--br);font-weight:700;padding:14px 0}
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.hero .pic{width:110px;height:110px;font-size:52px;flex:none}
+.dish{display:flex;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid var(--bd)}
+.veg{display:inline-block;width:14px;height:14px;border:2px solid var(--gr);border-radius:3px;position:relative;vertical-align:-2px;margin-right:6px}
+.veg::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--gr)}
+.veg.nv{border-color:var(--br)}.veg.nv::after{background:var(--br)}
+.add{flex:none;align-self:center;border:1px solid var(--br);color:var(--br);background:var(--bg);border-radius:8px;padding:6px 22px;font-weight:800}
+.qty{flex:none;align-self:center;display:flex;align-items:center;background:var(--br);color:#fff;border-radius:8px;font-weight:800}
+.qty button{background:none;border:0;color:#fff;padding:6px 12px;font-size:18px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--br);color:#fff;z-index:6;display:none}
+.bar button{width:100%;max-width:980px;margin:0 auto;display:flex;justify-content:space-between;background:none;border:0;color:#fff;font-weight:800;font-size:16px}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:8}
+.panel{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:9;padding:16px;overflow:auto;display:none}
+.open{display:block}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.tot{display:flex;justify-content:space-between;padding:8px 0;color:var(--mu)}
+.tot.g{color:var(--tx);font-weight:800;font-size:18px;border-top:2px solid var(--bd);margin-top:6px}
+.cta{width:100%;background:var(--br);color:#fff;border:0;border-radius:10px;padding:14px;font-weight:800;margin-top:12px}
+.ok{text-align:center;padding:60px 10px}
+.ok .big{font-size:72px}
+.empty{color:var(--mu);padding:30px 0;text-align:center}
+@media(prefers-reduced-motion:no-preference){.panel.open{animation:sl .2s ease-out}@keyframes sl{from{transform:translateX(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="logo" id="home" role="button" tabindex="0">MomoBazar</div>
+<button class="loc" id="loc" style="background:none;border:0;padding:0">📍 <span id="lt">Kolkata, West Bengal</span> ▾</button>
+<label class="search">🔍<input id="q" placeholder="Search restaurant or dish" aria-label="Search"></label>
+<button class="cartbtn" id="cb">🛒 Cart <span id="cc">0</span></button>
+<a class="loc" href="/rider" style="font-weight:700;color:var(--br);text-decoration:none">🛵 Rider panel</a>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="bar" id="bar"><button id="bb"><span id="bi"></span><span>View cart ›</span></button></div>
+<div class="shade" id="shade"></div>
+<aside class="panel" id="panel" aria-label="Cart"></aside>
+<script>
+const R=[
+{id:1,n:"Kolkata Biryani House",c:"Biryani",e:"🍛",bg:"#f4a261",r:4.5,t:30,pr:"₹300 for two",off:"20% OFF up to ₹100",v:0,m:[["Chicken Biryani",260,0],["Mutton Biryani",340,0],["Veg Biryani",190,1],["Chicken Chaap",180,0],["Raita",40,1]]},
+{id:2,n:"Pizza Piazza",c:"Pizza",e:"🍕",bg:"#e76f51",r:4.2,t:35,pr:"₹500 for two",off:"Flat ₹125 OFF",v:0,m:[["Margherita",249,1],["Farmhouse",349,1],["Pepperoni",399,0],["Garlic Bread",129,1],["Choco Lava Cake",99,1]]},
+{id:3,n:"Burger Barn",c:"Burger",e:"🍔",bg:"#e9c46a",r:4.0,t:25,pr:"₹350 for two",off:"",v:0,m:[["Classic Chicken Burger",159,0],["Aloo Tikki Burger",99,1],["Cheese Fries",119,1],["Chocolate Shake",149,1]]},
+{id:4,n:"Dragon Wok",c:"Chinese",e:"🥡",bg:"#e63946",r:4.3,t:40,pr:"₹400 for two",off:"15% OFF",v:0,m:[["Chilli Chicken",220,0],["Veg Hakka Noodles",160,1],["Chicken Momos (8)",130,0],["Veg Manchow Soup",110,1],["Fried Rice",170,1]]},
+{id:5,n:"Bhojohori Manna Kitchen",c:"Bengali",e:"🐟",bg:"#2a9d8f",r:4.6,t:35,pr:"₹600 for two",off:"10% OFF",v:0,m:[["Shorshe Ilish",380,0],["Kosha Mangsho",320,0],["Basanti Pulao",150,1],["Aloo Posto",130,1],["Mishti Doi",70,1]]},
+{id:6,n:"Green Bowl",c:"Healthy",e:"🥗",bg:"#6a994e",r:4.4,t:20,pr:"₹350 for two",off:"Free delivery",v:1,m:[["Greek Salad",199,1],["Quinoa Bowl",249,1],["Fruit Smoothie",129,1],["Paneer Wrap",179,1]]},
+{id:7,n:"Sweet Tooth Dessert Bar",c:"Desserts",e:"🍰",bg:"#f28482",r:4.1,t:25,pr:"₹250 for two",off:"Buy 1 Get 1",v:1,m:[["Rasmalai",90,1],["Brownie with Ice Cream",140,1],["Red Velvet Slice",120,1],["Rosogolla (4)",80,1]]},
+{id:8,n:"Roll Express",c:"Rolls",e:"🌯",bg:"#b5838d",r:3.9,t:20,pr:"₹200 for two",off:"",v:0,m:[["Egg Chicken Roll",110,0],["Paneer Kathi Roll",120,1],["Double Egg Roll",80,0],["Mutton Roll",150,0]]}
+];
+const C=[["All","🍽️"],["Biryani","🍛"],["Pizza","🍕"],["Burger","🍔"],["Chinese","🥡"],["Bengali","🐟"],["Healthy","🥗"],["Desserts","🍰"],["Rolls","🌯"]];
+const UPI="9635414540@ybl";
+const PM=[["cod","💵 Cash on delivery"],["phonepe","📱 PhonePe"],["gpay","📱 Google Pay"],["paytm","📱 Paytm"]];
+const S={pay:"cod",cui:"All",veg:0,r4:0,fast:0,q:"",rid:null,cart:{},cd:{name:"",phone:"",addr:""}};
+const $=s=>document.querySelector(s),app=$("#app");
+const fee=40;
+function key(r,i){return r+"-"+i}
+function items(){return Object.entries(S.cart).filter(([,q])=>q>0).map(([k,q])=>{const[r,i]=k.split("-").map(Number),R1=R.find(x=>x.id===r),d=R1.m[i];return{k,q,r:R1,n:d[0],p:d[1]}})}
+function count(){return items().reduce((a,b)=>a+b.q,0)}
+function sub(){return items().reduce((a,b)=>a+b.q*b.p,0)}
+function chg(k,d){S.cart[k]=Math.max(0,(S.cart[k]||0)+d);draw();if($("#panel").classList.contains("open"))cart()}
+function list(){
+ const q=S.q.toLowerCase();
+ return R.filter(r=>(S.cui==="All"||r.c===S.cui)&&(!S.veg||r.m.some(d=>d[2]))&&(!S.r4||r.r>=4.3)&&(!S.fast||r.t<=25)&&(!q||r.n.toLowerCase().includes(q)||r.c.toLowerCase().includes(q)||r.m.some(d=>d[0].toLowerCase().includes(q))));
+}
+function home(){
+ const L=list();
+ app.innerHTML=`<h1>What are you craving?</h1><p class="sub">Order from restaurants near you</p>
+ <div class="chips">${C.map(c=>`<button class="cuis ${S.cui===c[0]?"on":""}" data-c="${c[0]}"><span>${c[1]}</span><small>${c[0]}</small></button>`).join("")}</div>
+ <div class="filters">
+ <button class="f ${S.veg?"on":""}" data-f="veg">Has veg options</button>
+ <button class="f ${S.r4?"on":""}" data-f="r4">Rating 4.3+</button>
+ <button class="f ${S.fast?"on":""}" data-f="fast">Under 25 min</button></div>
+ <h2>${L.length} restaurant${L.length==1?"":"s"} deliver to you</h2>
+ ${L.length?`<div class="grid">${L.map(r=>`<button class="card" data-r="${r.id}"><div class="pic" style="background:${r.bg}">${r.e}${r.off?`<div class="off">${r.off}</div>`:""}</div>
+ <div class="row"><span class="name">${r.n}</span><span class="rate">${r.r} ★</span></div>
+ <div class="row meta"><span>${r.c}</span><span>${r.pr}</span></div><div class="meta">⏱ ${r.t} min</div></button>`).join("")}</div>`:`<div class="empty">No restaurants match. Clear a filter or change your search.</div>`}`;
+}
+function menu(){
+ const r=R.find(x=>x.id===S.rid),q=S.q.toLowerCase();
+ const d=r.m.map((x,i)=>[x,i]).filter(([x])=>!S.veg||x[2]);
+ app.innerHTML=`<button class="back" id="bk">‹ All restaurants</button>
+ <div class="hero"><div class="pic" style="background:${r.bg}">${r.e}</div><div><h1 style="margin:0">${r.n}</h1><div class="meta">${r.c} · ${r.pr}</div><div class="meta"><span class="rate">${r.r} ★</span> ⏱ ${r.t} min</div>${r.off?`<div style="color:var(--br);font-weight:700">${r.off}</div>`:""}</div></div>
+ <div class="filters"><button class="f ${S.veg?"on":""}" data-f="veg">Veg only</button></div>
+ <h2>Menu</h2>${d.map(([x,i])=>{const k=key(r.id,i),n=S.cart[k]||0;return`<div class="dish"><div><span class="veg ${x[2]?"":"nv"}" title="${x[2]?"Veg":"Non-veg"}"></span><b>${x[0]}</b><div class="meta">₹${x[1]}</div></div>
+ ${n?`<div class="qty"><button data-m="${k}" aria-label="Remove one">−</button>${n}<button data-p="${k}" aria-label="Add one">+</button></div>`:`<button class="add" data-p="${k}">ADD</button>`}</div>`}).join("")}`;
+}
+function draw(){S.rid?menu():home();const n=count();$("#cc").textContent=n;$("#bar").style.display=n?"block":"none";$("#bi").textContent=n+" item"+(n>1?"s":"")+" · ₹"+sub();document.body.style.paddingBottom=n?"64px":"0"}
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function sha(text){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+const DB={async put(o){try{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});return r.ok?await r.json():null}catch(e){return null}}};
+function normPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);return d}
+function detailsOk(){const c=S.cd;return c.name.trim().length>=2&&/^[6-9]\d{9}$/.test(normPhone(c.phone))&&c.addr.trim().length>=10}
+function bindCart(){[["cn","name"],["cp","phone"],["ca","addr"]].forEach(([id,k])=>{const e=$("#"+id);if(e)e.onchange=ev=>{S.cd[k]=ev.target.value;cart()}})}
+function cart(){
+ const it=items(),s=sub(),tax=Math.round(s*.05),tot=s+(s?fee+tax:0);
+ const p=$("#panel");p.classList.add("open");$("#shade").style.display="block";
+ p.innerHTML=`<div class="row"><h2 style="margin:0">Your cart</h2><button class="back" id="x" style="padding:0">Close ✕</button></div>
+ ${it.length?`<div class="meta">From ${[...new Set(it.map(i=>i.r.n))].join(", ")}</div>`+it.map(i=>`<div class="line"><span>${i.n}</span><div class="qty"><button data-m="${i.k}" aria-label="Remove one">−</button>${i.q}<button data-p="${i.k}" aria-label="Add one">+</button></div><b>₹${i.q*i.p}</b></div>`).join("")+
+ `<div class="tot"><span>Item total</span><span>₹${s}</span></div><div class="tot"><span>Delivery fee</span><span>₹${fee}</span></div><div class="tot"><span>Taxes (5%)</span><span>₹${tax}</span></div><div class="tot g"><span>To pay</span><span>₹${tot}</span></div>
+ <h2 style="font-size:16px;margin:16px 0 6px">Delivery details</h2>
+ <input id="cn" value="${esc(S.cd.name)}" placeholder="Your name" aria-label="Your name" style="width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:inherit;font:inherit;margin-bottom:8px">
+ <input id="cp" value="${esc(S.cd.phone)}" inputmode="tel" placeholder="Mobile number (10 digits)" aria-label="Mobile number" style="width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:inherit;font:inherit;margin-bottom:8px">
+ <textarea id="ca" rows="2" placeholder="Full delivery address" aria-label="Delivery address" style="width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:inherit;font:inherit;margin-bottom:8px">${esc(S.cd.addr)}</textarea>
+ <h2 style="font-size:16px;margin:16px 0 6px">Pay with</h2><div class="filters">${PM.map(m=>`<button class="f ${S.pay===m[0]?"on":""}" data-pay="${m[0]}">${m[1]}</button>`).join("")}</div>${!detailsOk()?`<p class="sub" style="color:var(--br);font-weight:700">Enter your name, a valid 10-digit mobile number and full address to continue.</p>`:S.pay==="cod"?`<button class="cta" id="po">Place order · ₹${tot}</button>`:`<a class="cta" style="display:block;text-align:center;text-decoration:none" href="${payHref(tot)}" onclick="setTimeout(waitPay,700)">Pay with ${nmOf()} · ₹${tot}</a>`}`:`<div class="empty">Your cart is empty. Add dishes from a restaurant menu.</div>`}`;bindCart()
+}
+function close(){$("#panel").classList.remove("open");$("#shade").style.display="none"}
+function upiLink(a,amt){const q="pa="+UPI+"&pn=MomoBazar&am="+amt+"&cu=INR&tn=MomoBazar%20order";return{phonepe:"phonepe://pay?"+q,gpay:"tez://upi/pay?"+q,paytm:"paytmmp://pay?"+q}[a]}
+const nmOf=()=>PM.find(m=>m[0]===S.pay)[1].replace(/^\S+ /,"");
+function payHref(tot){const q="pa="+UPI+"&pn=MomoBazar&am="+tot+"&cu=INR&tn=MomoBazar%20order";const pk={phonepe:"com.phonepe.app",gpay:"com.google.android.apps.nbu.paisa.user",paytm:"net.one97.paytm"}[S.pay];if(/Android/i.test(navigator.userAgent))return"intent://pay?"+q+"#Intent;scheme=upi;package="+pk+";end";return upiLink(S.pay,tot)}
+function waitPay(){const tot=sub()+fee+Math.round(sub()*.05),nm=nmOf();$("#panel").innerHTML=`<div class="ok"><div class="big">📲</div><h2>Paying ₹${tot} with ${nm}</h2><p class="sub">If ${nm} doesn't open, open it yourself and pay ₹${tot} to this UPI ID:</p><p style="font-size:20px;font-weight:800;user-select:all">${UPI}</p><p class="sub">After paying, enter the 12-digit transaction ID (UTR) shown in ${nm}:</p><input id="utr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR number" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:inherit;font:inherit;text-align:center"><button class="cta" id="paid">Send my order</button><p class="sub" id="utre" style="color:var(--br)"></p><a class="back" style="display:block" href="${payHref(tot)}">Open ${nm} again</a></div>`}
+function pay(){
+ const tot=sub()+fee+Math.round(sub()*.05);
+ if(S.pay==="cod")return placed();
+ const nm=PM.find(m=>m[0]===S.pay)[1].replace(/^\S+ /,"");
+ $("#panel").innerHTML=`<div class="ok"><div class="big">📲</div><h2>Pay ₹${tot} with ${nm}</h2><a class="cta" style="display:block;text-decoration:none" href="${upiLink(S.pay,tot)}" target="_top" rel="noopener">Open ${nm}</a><p class="sub">Pay ₹${tot} in the app, then come back and tap below.</p><button class="cta" id="paid">I've completed the payment</button><a class="back" style="display:block" href="${upiLink(S.pay,tot).replace(/^[^?]+/,"upi://pay")}" target="_top" rel="noopener">App didn't open? Choose any UPI app</a></div>`;
+}
+function placed(u){
+ const tot=sub()+fee+Math.round(sub()*.05),it=items();
+ const otp=String(1000+Math.floor(Math.random()*9000)),salt=Math.random().toString(36).slice(2,12);
+ const data={rest:[...new Set(it.map(i=>i.r.n))].join(", "),items:it.map(i=>({n:i.n,q:i.q,p:i.p,veg:!!i.v})),sub:sub(),fee:fee,tax:Math.round(sub()*.05),tot:tot,pay:S.pay,utr:u||"",cust:{name:S.cd.name.trim(),phone:normPhone(S.cd.phone),addr:S.cd.addr.trim()},otpSalt:salt};
+ S.cart={};S.rid=null;close();
+ app.innerHTML=`<div class="ok"><div class="big">🎉</div><h1>Order received</h1><p class="sub">${S.pay==="cod"?`Pay ₹${tot} in cash on delivery.`:`Payment ₹${tot} · Transaction ID ${esc(u)}. The shop confirms your payment before preparing your order.`} Estimated delivery: about 30 minutes.</p><p class="sub" id="syn">Sending your order…</p><button class="cta" style="max-width:280px" id="hm">Order more</button></div>`;
+ $("#cc").textContent=0;$("#bar").style.display="none";document.body.style.paddingBottom=0;window.scrollTo(0,0);
+ sha(salt+otp).then(h=>DB.put({...data,otpHash:h})).then(o=>{
+   const e=$("#syn");if(!e)return;
+   if(!o){e.textContent="Could not save this order. Please try again.";return}
+   e.textContent="Order sent. Order ID: "+o.id+".";
+   const c=document.createElement("p");c.className="sub";c.style.cssText="font-size:20px;font-weight:800;color:var(--tx)";c.textContent="Delivery code for the rider: "+otp;e.after(c);
+ });
+}
 
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,.logo");if(!t)return;
+ if(t.dataset.c){S.cui=t.dataset.c;draw()}
+ else if(t.dataset.f){S[t.dataset.f]=!S[t.dataset.f];draw()}
+ else if(t.dataset.r){S.rid=+t.dataset.r;draw();window.scrollTo(0,0)}
+ else if(t.dataset.p)chg(t.dataset.p,1);
+ else if(t.dataset.m)chg(t.dataset.m,-1);
+ else if(t.id==="bk"||t.id==="home"||t.id==="hm"){S.rid=null;S.q="";$("#q").value="";draw()}
+ else if(t.id==="cb"||t.id==="bb")cart();
+ else if(t.id==="x")close();
+ else if(t.id==="po")pay();
+ else if(t.id==="paid"){const u=($("#utr").value||"").trim();if(!/^\d{12}$/.test(u)){$("#utre").textContent="Enter the 12-digit transaction ID from "+nmOf()+" to send your order.";return}placed(u)}
+ else if(t.dataset.pay){S.pay=t.dataset.pay;cart()}
+});
+$("#shade").onclick=close;
+$("#q").oninput=e=>{S.q=e.target.value;S.rid=null;draw()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const CT=[["Kolkata, West Bengal",22.57,88.36],["Delhi",28.61,77.21],["Mumbai, Maharashtra",19.08,72.88],["Bengaluru, Karnataka",12.97,77.59],["Chennai, Tamil Nadu",13.08,80.27],["Hyderabad, Telangana",17.39,78.49],["Dhaka, Bangladesh",23.81,90.41]];
+function geo(){const l=$("#lt");if(!navigator.geolocation){l.textContent="Location not supported";return}l.textContent="Finding you…";navigator.geolocation.getCurrentPosition(p=>{const a=p.coords.latitude,b=p.coords.longitude;let best=null,bd=1e9;CT.forEach(c=>{const d=(c[1]-a)**2+(c[2]-b)**2;if(d<bd){bd=d;best=c}});l.textContent=bd<4?best[0]:a.toFixed(3)+", "+b.toFixed(3)},()=>{l.textContent="Location off – tap to allow"},{timeout:10000})}
+$("#loc").onclick=geo;geo();
+draw();
+</script>
+</body>
+</html>
