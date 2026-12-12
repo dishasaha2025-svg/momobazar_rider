@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MomoRider – Delivery partner panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#fff;--surf:#f6f6f7;--card:#fff;--tx:#1c1c1c;--mu:#696969;
+  --br:#e23744;--bd:#e5e5e8;--gr:#267e3e;--am:#d97706;--bl:#2563eb;
+  --sh:0 2px 10px rgba(0,0,0,.06);
+  color-scheme:light
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17171a;--surf:#232327;--card:#1e1e22;--tx:#f2f2f2;--mu:#a2a2a8;
+    --bd:#33333a;--gr:#4cc26b;--am:#f59e0b;--bl:#60a5fa;
+    --sh:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17171a;--surf:#232327;--card:#1e1e22;--tx:#f2f2f2;--mu:#a2a2a8;
+  --bd:#33333a;--gr:#4cc26b;--am:#f59e0b;--bl:#60a5fa;
+  --sh:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font:15px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:var(--bg);border-bottom:1px solid var(--bd);
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{font-size:24px;font-weight:800;color:var(--br);font-style:italic;letter-spacing:-1px}
+.badge-rider{
+  background:color-mix(in srgb,var(--br) 12%,var(--bg));
+  color:var(--br);border:1px solid color-mix(in srgb,var(--br) 30%,transparent);
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.6px;text-transform:uppercase
+}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.loc-btn{
+  background:var(--surf);border:1px solid var(--bd);border-radius:999px;
+  padding:6px 12px;font-size:13px;color:var(--mu);display:flex;align-items:center;gap:5px
+}
+.theme-btn{
+  background:var(--surf);border:1px solid var(--bd);border-radius:999px;
+  padding:6px 10px;font-size:14px;line-height:1
+}
+.duty-toggle{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--bd);
+  background:var(--surf);border-radius:999px;padding:5px 12px 5px 8px;font-weight:700;font-size:13px
+}
+.duty-toggle.on{
+  background:color-mix(in srgb,var(--gr) 14%,var(--bg));
+  border-color:color-mix(in srgb,var(--gr) 45%,transparent);
+  color:var(--gr)
+}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mu)}
+.duty-toggle.on .dot{background:var(--gr);box-shadow:0 0 0 4px color-mix(in srgb,var(--gr) 22%,transparent)}
+
+/* KPI Strip */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{
+  background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:12px 14px
+}
+.kpi .lbl{font-size:12px;color:var(--mu);font-weight:600}
+.kpi .val{font-size:21px;font-weight:800;margin-top:2px}
+.kpi .sub{font-size:12px;color:var(--gr);font-weight:700;margin-top:2px}
+.kpi .sub.warn{color:var(--am)}
+
+/* Desktop / Tablet Top Tabs */
+.tabs{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;
+  border-bottom:1px solid var(--bd)
+}
+.tab{
+  background:none;border:0;border-bottom:3px solid transparent;
+  padding:10px 14px;font-weight:700;color:var(--mu);white-space:nowrap;
+  display:flex;align-items:center;gap:6px
+}
+.tab.on{color:var(--br);border-bottom-color:var(--br)}
+.pill{
+  background:var(--br);color:#fff;font-size:11px;font-weight:800;
+  padding:1px 7px;border-radius:999px
+}
+.pill.gr{background:var(--gr)}
+
+/* Bottom Nav (Mobile) */
+.bnav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--bg);border-top:1px solid var(--bd);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+}
+.bnav-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bnav button{
+  background:none;border:0;padding:6px 4px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:11px;font-weight:700;color:var(--mu);position:relative
+}
+.bnav button.on{color:var(--br);background:color-mix(in srgb,var(--br) 8%,var(--bg))}
+.bnav .ico{font-size:18px;line-height:1.1}
+.bnav .bcount{
+  position:absolute;top:2px;right:calc(50% - 20px);
+  background:var(--br);color:#fff;font-size:10px;font-weight:800;
+  padding:0 5px;border-radius:999px;min-width:16px;text-align:center
+}
+@media(max-width:680px){
+  .tabs{display:none}
+  .bnav{display:block}
+}
+
+/* Section header & controls */
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 12px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:19px}
+.btn-sm{
+  border:1px solid var(--bd);background:var(--surf);border-radius:10px;
+  padding:7px 12px;font-size:13px;font-weight:700
+}
+.btn-sm.pri{background:var(--br);border-color:var(--br);color:#fff}
+
+/* Order Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.ocard{
+  background:var(--card);border:1px solid var(--bd);border-radius:16px;
+  padding:15px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px
+}
+.ocard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rest-info{display:flex;gap:10px;align-items:center}
+.epic{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  font-size:24px;flex:none
+}
+.oid{font-size:12px;color:var(--mu);font-weight:700}
+.rname{font-size:16px;font-weight:800}
+.payout{text-align:right;flex:none}
+.payout .amt{font-size:19px;font-weight:800;color:var(--gr)}
+.payout .dist{font-size:12px;color:var(--mu)}
+
+/* Route timeline */
+.route{
+  background:var(--surf);border-radius:12px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:8px;position:relative
+}
+.rstop{display:flex;gap:10px;align-items:flex-start}
+.rpin{
+  width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+  font-size:10px;font-weight:800;flex:none;margin-top:2px;color:#fff
+}
+.rpin.p{background:var(--br)}
+.rpin.d{background:var(--gr)}
+.rstop .title{font-weight:700;font-size:13px}
+.rstop .addr{font-size:12px;color:var(--mu)}
+
+/* Tags & Items */
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{
+  font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--bd);background:var(--surf)
+}
+.tag.cod{
+  background:color-mix(in srgb,var(--am) 14%,var(--bg));
+  border-color:color-mix(in srgb,var(--am) 40%,transparent);color:var(--am)
+}
+.tag.paid{
+  background:color-mix(in srgb,var(--gr) 12%,var(--bg));
+  border-color:color-mix(in srgb,var(--gr) 35%,transparent);color:var(--gr)
+}
+.items-mini{font-size:13px;color:var(--mu);border-top:1px dashed var(--bd);padding-top:8px}
+
+/* Action buttons */
+.actions{display:flex;gap:8px;margin-top:auto}
+.btn{
+  flex:1;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.btn.accept{background:var(--gr);color:#fff}
+.btn.reject{background:var(--surf);border:1px solid var(--bd);color:var(--tx);flex:0 0 auto;padding:11px 16px}
+.btn.primary{background:var(--br);color:#fff}
+.btn.outline{background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
+
+/* Active Delivery Stepper */
+.active-wrap{display:flex;flex-direction:column;gap:14px}
+.stepper{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+  background:var(--surf);padding:10px;border-radius:14px;border:1px solid var(--bd)
+}
+.step{text-align:center;font-size:11px;font-weight:700;color:var(--mu);position:relative}
+.step .num{
+  width:24px;height:24px;border-radius:50%;margin:0 auto 4px;
+  display:grid;place-items:center;background:var(--bd);color:var(--tx);font-size:12px
+}
+.step.done .num{background:var(--gr);color:#fff}
+.step.cur{color:var(--br)}
+.step.cur .num{background:var(--br);color:#fff}
+
+.dish-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px
+}
+.dish-row:last-child{border-bottom:0}
+.veg{
+  display:inline-block;width:13px;height:13px;border:2px solid var(--gr);
+  border-radius:3px;position:relative;vertical-align:-2px;margin-right:7px
+}
+.veg::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--gr)}
+.veg.nv{border-color:var(--br)}.veg.nv::after{background:var(--br)}
+
+.otp-box{
+  background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:12px;
+  display:flex;flex-direction:column;gap:8px
+}
+.otp-input-row{display:flex;gap:8px}
+.otp-input-row input{
+  flex:1;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;
+  background:var(--bg);font-weight:800;letter-spacing:4px;text-align:center;font-size:18px
+}
+
+/* Earnings & COD */
+.earn-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+@media(max-width:740px){.earn-grid{grid-template-columns:1fr}}
+.panel-box{
+  background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:var(--sh)
+}
+.line-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.line-row:last-child{border-bottom:0}
+.chart-bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:16px}
+.cbar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cbar{
+  width:100%;max-width:34px;border-radius:8px 8px 4px 4px;
+  background:color-mix(in srgb,var(--br) 85%,var(--bg));min-height:8px;transition:height .25s
+}
+.cbar.today{background:var(--gr)}
+.cbar-lbl{font-size:11px;color:var(--mu);font-weight:700}
+
+/* History filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.f{
+  border:1px solid var(--bd);background:var(--bg);border-radius:20px;
+  padding:6px 14px;font-size:13px;font-weight:700
+}
+.f.on{
+  border-color:var(--br);background:color-mix(in srgb,var(--br) 12%,var(--bg));color:var(--br)
+}
+
+/* Empty & Offline states */
+.empty{
+  text-align:center;padding:42px 16px;background:var(--surf);
+  border:1px dashed var(--bd);border-radius:16px;color:var(--mu)
+}
+.empty .big{font-size:46px;margin-bottom:8px}
+
+/* Modal & Toast */
+.shade{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;
+  display:none;place-items:center;padding:16px
+}
+.shade.open{display:grid}
+.modal{
+  width:min(440px,100%);background:var(--bg);border:1px solid var(--bd);
+  border-radius:18px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.25)
+}
+.modal h3{margin:0 0 6px;font-size:18px}
+.toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%);
+  background:#1c1c1c;color:#fff;padding:10px 16px;border-radius:999px;
+  font-size:13px;font-weight:700;z-index:50;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25)
+}
+.toast.show{display:block}
+
+.live{font-size:13px;font-weight:700}
+.live.on{color:var(--gr)}
+.live.off{color:var(--br)}
+.rp-msg{border-radius:10px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,var(--br) 12%,var(--bg));color:var(--tx);font-weight:700}
+.rp-name{width:150px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--surf);color:inherit;font:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><div class="logo">MomoRider</div><span class="badge-rider">Rider</span><span class="live" id="rpLive">Connecting…</span></div>
+    <div class="head-actions">
+      <input id="rpName" class="rp-name" placeholder="Your name" aria-label="Your rider name" maxlength="40">
+      <button class="theme-btn" data-act="theme" aria-label="Toggle theme" title="Toggle theme">🌓</button>
+      <button class="duty-toggle on" id="rpDuty" data-act="duty"><span class="dot"></span><span id="rpDutyTxt">Online</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="kpis" id="rpKpi"></section>
+  <nav class="tabs" aria-label="Rider sections">
+    <button class="tab on" data-tab="requests">🛵 New Requests <span class="pill" id="rpReqTop">0</span></button>
+    <button class="tab" data-tab="active">📦 Active Delivery <span class="pill gr" id="rpActTop">0</span></button>
+    <button class="tab" data-tab="earnings">💰 Earnings &amp; Cash</button>
+    <button class="tab" data-tab="history">🧾 History</button>
+  </nav>
+  <section id="rpView"></section>
+</main>
+<nav class="bnav" aria-label="Mobile navigation">
+  <div class="bnav-inner">
+    <button class="on" data-tab="requests"><span class="ico">🛵</span><span>Requests</span><span class="bcount" id="rpReqMob">0</span></button>
+    <button data-tab="active"><span class="ico">📦</span><span>Active</span><span class="bcount" id="rpActMob" style="background:var(--gr)">0</span></button>
+    <button data-tab="earnings"><span class="ico">💰</span><span>Earnings</span></button>
+    <button data-tab="history"><span class="ico">🧾</span><span>History</span></button>
+  </div>
+</nav>
+<script>
+const BASE_FEE=40;
+const UPI="9635414540@ybl";
+const RIDER_ACTIVE=["accepted","at_restaurant","picked_up"];
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const payLabel=m=>({cod:"Cash on delivery",phonepe:"PhonePe",gpay:"Google Pay",paytm:"Paytm"})[m]||m;
+const RIDER={
+ name:"",online:true,tab:"requests",hist:"all",theme:"auto",
+ orders:[],settlements:[],skipped:new Set(),live:false,msg:"",armed:null,
+ load(){try{this.name=localStorage.getItem("momobazar_rider_name")||"";this.theme=localStorage.getItem("momobazar_rider_theme")||"auto"}catch(e){}},
+ save(){try{localStorage.setItem("momobazar_rider_name",this.name);localStorage.setItem("momobazar_rider_theme",this.theme)}catch(e){}},
+ mine(){return this.name?this.orders.filter(o=>o.rider===this.name):[]},
+ active(){return this.mine().find(o=>RIDER_ACTIVE.includes(o.status))||null},
+ requests(){return this.orders.filter(o=>o.status==="new"&&!this.skipped.has(o.id))},
+ delivered(){return this.mine().filter(o=>o.status==="delivered")},
+ day(ts){return ts?new Date(ts).toDateString():""},
+ stats(){
+   const d=this.delivered(),today=new Date().toDateString();
+   const td=d.filter(o=>this.day(o.deliveredAt)===today);
+   const cod=d.filter(o=>o.pay==="cod");
+   const collected=cod.reduce((s,o)=>s+(o.tot||0),0);
+   const settled=this.settlements.filter(x=>x.rider===this.name).reduce((s,x)=>s+(x.amt||0),0);
+   const week=[];
+   for(let i=6;i>=0;i--){const dt=new Date(Date.now()-i*864e5).toDateString();week.push(d.filter(o=>this.day(o.deliveredAt)===dt).length*BASE_FEE)}
+   return{count:d.length,earn:d.length*BASE_FEE,todayCount:td.length,todayEarn:td.length*BASE_FEE,collected,settled,due:Math.max(0,collected-settled),week};
+ },
+ result(r,ok){
+   return r==="ok"?(ok||""):
+     r==="taken"?"This order was already taken or changed by someone else.":
+     r==="code"?"Code does not match. Ask the customer for the code on their order screen.":
+     r==="rule"?"Finish your active delivery first.":
+     r==="fail"?"Could not update. Check the connection.":"Could not update.";
+ },
+ async accept(id){
+   if(!this.name.trim()){this.msg="Type your name at the top first, then accept.";return this.render(true)}
+   if(this.active()){this.msg="Finish your active delivery first.";this.tab="active";return this.render(true)}
+   const r=await RDB.act(id,{action:"accept",rider:this.name.trim()});
+   this.msg=this.result(r,"Accepted. Head to the restaurant.");
+   if(r==="ok")this.tab="active";
+   this.render(true);
+ },
+ async stage(id,action,ok){const r=await RDB.act(id,{action});this.msg=this.result(r,ok);this.render(true)},
+ async complete(id){
+   const v=(document.getElementById("rpOtp")?.value||"").trim();
+   if(!/^\d{4}$/.test(v)){this.msg="Enter the 4-digit code the customer shows on their order screen.";return this.render(true)}
+   const r=await RDB.act(id,{action:"complete",code:v});
+   this.msg=this.result(r,"Delivered. Earnings added.");
+   if(r==="ok")this.tab="requests";
+   this.render(true);
+ },
+ async release(id){
+   const r=await RDB.act(id,{action:"release"});
+   this.skipped.add(id);this.armed=null;
+   this.msg=this.result(r,"Order released back to requests.");
+   if(r==="ok")this.tab="requests";
+   this.render(true);
+ },
+ async settle(amt){
+   const ok=await RDB.deposit(this.name,amt);
+   this.armed=null;
+   this.msg=ok?`₹${amt} deposit recorded.`:"Could not record the deposit. Check the connection.";
+   this.render(true);
+ },
+ kpis(){
+   const s=this.stats();
+   document.getElementById("rpKpi").innerHTML=`
+     <div class="kpi"><div class="lbl">Today's earnings</div><div class="val">₹${s.todayEarn}</div><div class="sub">${s.todayCount} deliveries today</div></div>
+     <div class="kpi"><div class="lbl">Total delivered</div><div class="val">${s.count}</div><div class="sub">₹${s.earn} earned</div></div>
+     <div class="kpi"><div class="lbl">Cash to deposit</div><div class="val">₹${s.due}</div><div class="sub ${s.due>0?"warn":""}">${s.due>0?"Pending":"All settled"}</div></div>`;
+ },
+ nav(){
+   const reqN=this.requests().length,actN=this.active()?1:0;
+   document.getElementById("rpReqTop").textContent=reqN;
+   document.getElementById("rpActTop").textContent=actN;
+   document.getElementById("rpReqMob").textContent=reqN;
+   document.getElementById("rpActMob").textContent=actN;
+   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===this.tab));
+   document.getElementById("rpDuty").classList.toggle("on",this.online);
+   document.getElementById("rpDutyTxt").textContent=this.online?"Online":"Offline";
+   document.getElementById("rpLive").textContent=this.live?"● Live":"● Offline";
+   document.getElementById("rpLive").className="live "+(this.live?"on":"off");
+ },
+ timeOf(t){return t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""},
+ itemsText(o){return (o.items||[]).map(i=>`${i.q}× ${esc(i.n)}`).join(", ")},
+ reqView(){
+   const list=this.requests();
+   const head=`<div class="sec-head"><h2>New Requests (${list.length})</h2></div>`;
+   if(!this.online)return `<div class="empty"><div class="big">⏸️</div><h3 style="margin:0 0 6px">You are offline</h3><p style="margin:0 0 14px">Go online to see new requests.</p><button class="btn primary" style="max-width:220px" data-act="duty">Go Online</button></div>`;
+   if(!this.live)return head+`<div class="empty">Cannot reach MomoBazar orders right now. Check that the server is running.</div>`;
+   if(!list.length)return head+`<div class="empty"><div class="big">🛵</div><h3 style="margin:0 0 6px">No new orders right now</h3><p style="margin:0">New customer orders appear here automatically.</p></div>`;
+   return head+`<div class="cards">`+list.map(o=>`
+    <article class="ocard">
+      <div class="ocard-top">
+        <div class="rest-info"><div class="epic" style="background:var(--surf)">🍽️</div><div><div class="oid">${esc(o.id)} · ${this.timeOf(o.t)}</div><div class="rname">${esc(o.rest||"Restaurant")}</div></div></div>
+        <div class="payout"><div class="amt">₹${BASE_FEE}</div><div class="dist">Delivery pay</div></div>
+      </div>
+      <div class="tags"><span class="tag ${o.pay==="cod"?"cod":"paid"}">${o.pay==="cod"?`💵 Collect COD ₹${o.tot}`:"✅ Paid online"}</span></div>
+      <div class="items-mini">${this.itemsText(o)}</div>
+      <div style="color:var(--mu);font-size:13px;margin-top:6px">Customer address is shown after you accept.</div>
+      <div class="actions"><button class="btn reject" data-act="skip" data-id="${esc(o.id)}">Skip</button><button class="btn accept" data-act="accept" data-id="${esc(o.id)}">Accept Order</button></div>
+    </article>`).join("")+`</div>`;
+ },
+ activeView(){
+   const o=this.active();
+   if(!o)return `<div class="empty"><div class="big">📦</div><h3 style="margin:0 0 6px">No active delivery right now</h3><p style="margin:0 0 14px">Accept an order from New Requests to start.</p><button class="btn primary" style="max-width:220px" data-tab="requests">View New Requests</button></div>`;
+   const steps=["Accepted","At Restaurant","Picked Up","Delivered"];
+   const sIdx={accepted:1,at_restaurant:2,picked_up:3}[o.status]||1;
+   let action="";
+   if(o.status==="accepted") action=`<button class="btn primary" data-act="arrived" data-id="${esc(o.id)}">📍 Arrived at ${esc(o.rest)}</button>`;
+   else if(o.status==="at_restaurant") action=`<button class="btn accept" data-act="pickup" data-id="${esc(o.id)}">🛵 Confirm Pickup &amp; Start Delivery</button>`;
+   else if(o.status==="picked_up") action=`
+      <div class="otp-box">
+        <b>Customer delivery code</b>
+        <div style="font-size:13px;color:var(--mu);margin:4px 0 8px">Ask ${esc(o.cust?.name||"the customer")} for the 4-digit code on their order screen.</div>
+        ${o.pay==="cod"?`<div style="padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--am) 14%,var(--bg));color:var(--am);font-weight:800;font-size:14px;margin-bottom:8px">💵 Collect ₹${o.tot} cash before completing</div>`:`<div style="padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--gr) 12%,var(--bg));color:var(--gr);font-weight:700;font-size:13px;margin-bottom:8px">✅ Prepaid online, nothing to collect</div>`}
+        <div class="otp-input-row">
+          <input id="rpOtp" inputmode="numeric" maxlength="4" placeholder="4-digit code" aria-label="Customer delivery code">
+          <button class="btn accept" style="flex:0 0 auto;padding:10px 18px" data-act="complete" data-id="${esc(o.id)}">Complete</button>
+        </div>
+      </div>`;
+   const armKey="rel:"+o.id;
+   const releaseBtn=(o.status!=="picked_up")?`<button class="btn reject" style="width:100%;margin-top:8px" data-act="release" data-id="${esc(o.id)}">${this.armed===armKey?"Tap again to confirm release":"Release order back to requests"}</button>`:"";
+   return `<div class="active-wrap">
+    <div class="sec-head"><h2>Active Trip · ${esc(o.id)}</h2></div>
+    <div class="stepper">${steps.map((l,i)=>{const n=i+1;const cls=n<sIdx?"done":(n===sIdx?"cur":"");return `<div class="step ${cls}"><div class="num">${n<sIdx?"✓":n}</div>${l}</div>`}).join("")}</div>
+    <div class="ocard">
+      <div class="ocard-top">
+        <div class="rest-info"><div class="epic" style="background:var(--surf)">🍽️</div><div><div class="rname">${esc(o.rest)}</div><div class="oid">Pickup restaurant</div></div></div>
+        <div class="payout"><div class="amt">₹${BASE_FEE}</div><div class="dist">Your pay</div></div>
+      </div>
+      <div class="route">
+        <div class="rstop"><span class="rpin p">P</span><div style="flex:1"><div class="title">Pickup: ${esc(o.rest)}</div><div class="addr">Collect the order from the restaurant</div></div></div>
+        <div class="rstop"><span class="rpin d">D</span><div style="flex:1"><div class="title">Drop: ${esc(o.cust?.name||"Customer")}</div><div class="addr">${esc(o.cust?.addr||"")}</div><div class="addr"><b style="color:var(--tx)">Phone:</b> ${esc(o.cust?.phone||"not given")}</div></div></div>
+      </div>
+      <div><div style="font-weight:800;font-size:14px;margin-bottom:4px">Order items &amp; bill</div>
+        <div class="dish-row"><span>${this.itemsText(o)}</span></div>
+        <div class="dish-row" style="font-weight:800"><span>Order total (${esc(payLabel(o.pay))})</span><span>₹${o.tot||0}</span></div>
+      </div>
+      ${action}
+      ${releaseBtn}
+    </div></div>`;
+ },
+ earnView(){
+   const s=this.stats(),days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+   const max=Math.max(100,...s.week);
+   const labels=s.week.map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return i===6?"Today":days[(d.getDay()+6)%7]});
+   const armKey="settle";
+   return `<div class="sec-head"><h2>Earnings &amp; Cash Deposit</h2></div>
+   <div class="earn-grid">
+    <div class="panel-box">
+      <h3 style="margin:0 0 10px;font-size:16px">Delivery pay</h3>
+      <div class="line-row"><span>Deliveries completed</span><b>${s.count}</b></div>
+      <div class="line-row" style="font-size:16px;font-weight:800;color:var(--gr)"><span>Total delivery pay</span><span>₹${s.earn}</span></div>
+      <h3 style="margin:18px 0 4px;font-size:16px">Last 7 days</h3>
+      <div class="chart-bars">${s.week.map((v,i)=>`<div class="cbar-col"><div style="font-size:11px;font-weight:700">₹${v}</div><div class="cbar ${i===6?"today":""}" style="height:${Math.max(10,Math.round(v/max*100))}%"></div><div class="cbar-lbl">${labels[i]}</div></div>`).join("")}</div>
+    </div>
+    <div class="panel-box" style="display:flex;flex-direction:column;gap:10px">
+      <h3 style="margin:0;font-size:16px">Cash on delivery</h3>
+      <div class="line-row"><span>COD collected from customers</span><b>₹${s.collected}</b></div>
+      <div class="line-row"><span>Already deposited</span><b>₹${s.settled}</b></div>
+      <div class="line-row" style="font-size:17px;font-weight:800;color:${s.due>0?"var(--am)":"var(--gr)"}"><span>Pending to deposit</span><span>₹${s.due}</span></div>
+      <p style="margin:4px 0;font-size:13px;color:var(--mu)">Deposit collected cash to MomoBazar UPI <b>${UPI}</b> or at the hub, then record it here.</p>
+      <button class="btn primary" style="margin-top:auto" data-act="settle" data-amt="${s.due}" ${s.due===0?"disabled style='opacity:.5;cursor:not-allowed'":""}>${s.due>0?(this.armed===armKey?`Tap again to confirm ₹${s.due}`:`Record ₹${s.due} deposit`):"Nothing to deposit"}</button>
+    </div></div>`;
+ },
+ histView(){
+   const all=this.delivered();
+   const list=all.filter(o=>this.hist==="cod"?o.pay==="cod":this.hist==="upi"?o.pay!=="cod":true);
+   return `<div class="sec-head"><h2>Delivery History (${list.length})</h2></div>
+   <div class="filters"><button class="f ${this.hist==="all"?"on":""}" data-hfilter="all">All</button><button class="f ${this.hist==="cod"?"on":""}" data-hfilter="cod">COD</button><button class="f ${this.hist==="upi"?"on":""}" data-hfilter="upi">Prepaid</button></div>
+   ${list.length?`<div class="cards">`+list.map(o=>`<div class="ocard"><div class="ocard-top"><div class="rest-info"><div class="epic" style="background:var(--surf)">🍽️</div><div><div class="oid">${esc(o.id)} · ${this.timeOf(o.deliveredAt)}</div><div class="rname">${esc(o.rest)}</div><div class="oid">To: ${esc(o.cust?.name||"")}</div></div></div><div class="payout"><div class="amt" style="color:var(--gr)">₹${BASE_FEE}</div><div class="dist">Bill ₹${o.tot||0}</div></div></div><div class="tags"><span class="tag ${o.pay==="cod"?"cod":"paid"}">${esc(payLabel(o.pay))}</span></div></div>`).join("")+`</div>`:`<div class="empty"><div class="big">🧾</div>No deliveries yet.</div>`}`;
+ },
+ render(force){
+   const ae=document.activeElement;
+   if(!force&&ae&&ae.id==="rpOtp")return;
+   this.applyTheme();this.kpis();this.nav();
+   const m=this.msg?`<div class="rp-msg">${esc(this.msg)}</div>`:"";
+   document.getElementById("rpView").innerHTML=m+(this.tab==="requests"?this.reqView():this.tab==="active"?this.activeView():this.tab==="earnings"?this.earnView():this.histView());
+ },
+ applyTheme(){const el=document.documentElement;if(this.theme==="dark")el.setAttribute("data-theme","dark");else if(this.theme==="light")el.setAttribute("data-theme","light");else el.removeAttribute("data-theme")}
+};
+const RDB={
+ async refresh(){
+   try{
+     const[a,b]=await Promise.all([fetch("/api/orders",{cache:"no-store"}),fetch("/api/settlements",{cache:"no-store"})]);
+     if(!a.ok||!b.ok)throw new Error("server");
+     RIDER.orders=await a.json();RIDER.settlements=await b.json();RIDER.live=true;
+   }catch(e){RIDER.live=false}
+   RIDER.render();
+ },
+ start(){this.refresh();setInterval(()=>this.refresh(),3000)},
+ async act(id,body){
+   try{
+     const r=await fetch("/api/orders/"+encodeURIComponent(id)+"/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+     if(r.status===409){const err=await r.json().catch(()=>({}));return String(err.error||"").includes("finish")?"rule":"taken"}
+     if(r.status===403)return"code";
+     if(!r.ok)return"fail";
+     const o=await r.json();const i=RIDER.orders.findIndex(x=>x.id===id);if(i>=0)RIDER.orders[i]=o;else RIDER.orders.push(o);
+     return"ok";
+   }catch(e){return"fail"}
+ },
+ async deposit(rider,amt){
+   try{const r=await fetch("/api/settlements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rider,amt})});return r.ok}catch(e){return false}
+ }
+};
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-act],[data-tab],[data-hfilter]");
+  if(!t)return;
+  const R=RIDER;
+  if(t.dataset.tab){R.tab=t.dataset.tab;R.msg="";return R.render(true)}
+  if(t.dataset.hfilter){R.hist=t.dataset.hfilter;return R.render(true)}
+  const act=t.dataset.act,id=t.dataset.id;
+  if(act==="duty"){R.online=!R.online;return R.render(true)}
+  if(act==="theme"){R.theme=R.theme==="dark"?"light":(R.theme==="light"?"auto":"dark");R.save();return R.render(true)}
+  if(act==="skip"){R.skipped.add(id);return R.render(true)}
+  if(act==="accept")return R.accept(id);
+  if(act==="arrived")return R.stage(id,"arrived","Marked arrived at the restaurant.");
+  if(act==="pickup")return R.stage(id,"pickup","Pickup confirmed. Head to the customer.");
+  if(act==="complete")return R.complete(id);
+  if(act==="release"){
+    if(R.armed!=="rel:"+id){R.armed="rel:"+id;R.msg="Tap release again to confirm.";return R.render(true)}
+    return R.release(id);
+  }
+  if(act==="settle"){
+    const amt=Number(t.dataset.amt||0);if(amt<=0)return;
+    if(R.armed!=="settle"){R.armed="settle";R.msg="Tap again to confirm you deposited the cash.";return R.render(true)}
+    return R.settle(amt);
+  }
+});
+document.getElementById("rpName").addEventListener("change",e=>{RIDER.name=e.target.value.trim();RIDER.save();RIDER.msg="";RIDER.render(true)});
+RIDER.load();
+document.getElementById("rpName").value=RIDER.name;
+RIDER.applyTheme();
+RDB.start();
+
+</script>
+</body>
+</html>
